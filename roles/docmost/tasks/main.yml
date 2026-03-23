@@ -1,0 +1,21 @@
+- name: Ensure Docker is running
+  service:
+    name: docker
+    state: started
+    enabled: true
+
+- name: Create application directory
+  file:
+    path: "{{ docmost_dir }}"
+    state: directory
+    mode: '0755'
+
+- name: Deploy docker-compose.yml
+  template:
+    src: docker-compose.yml.j2
+    dest: "{{ docmost_dir }}/docker-compose.yml"
+
+- name: Start Docmost stack
+  community.docker.docker_compose_v2:
+    project_src: "{{ docmost_dir }}"
+    state: present

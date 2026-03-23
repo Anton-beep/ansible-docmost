@@ -1,0 +1,6 @@
+- name: Deploy Docmost
+  hosts: docmost
+  become: true
+
+  roles:
+    - docmost

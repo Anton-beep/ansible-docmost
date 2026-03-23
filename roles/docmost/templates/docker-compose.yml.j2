@@ -1,0 +1,63 @@
+services:
+  docmost:
+    image: docmost/docmost:latest
+    container_name: docmost
+    restart: unless-stopped
+    depends_on:
+      - postgres
+      - redis
+    environment:
+      APP_URL: https://{{ docmost_domain }}
+      DATABASE_URL: postgres://{{ postgres_user }}:{{ postgres_password }}@postgres:5432/{{ postgres_db }}
+      REDIS_URL: redis://redis:6379
+      APP_SECRET: {{ docmost_secret }}
+    labels:
+      - "traefik.enable=true"
+
+      # HTTPS router
+      - "traefik.http.routers.docmost.rule=Host(`{{ docmost_domain }}`)"
+      - "traefik.http.routers.docmost.entrypoints=websecure"
+      - "traefik.http.routers.docmost.tls=true"
+      - "traefik.http.routers.docmost.tls.certresolver=letsencrypt"
+
+      # Service port
+      - "traefik.http.services.docmost.loadbalancer.server.port=3000"
+    networks:
+      - traefik
+      - internal
+    volumes:
+      - docmost:/app/data/storage
+
+  postgres:
+    image: postgres:18
+    container_name: docmost-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: {{ postgres_user }}
+      POSTGRES_PASSWORD: {{ postgres_password }}
+      POSTGRES_DB: {{ postgres_db }}
+    volumes:
+      - ./postgres_data:/var/lib/postgresql
+    networks:
+      - internal
+
+  redis:
+    image: redis:8
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    networks:
+      - internal
+
+volumes:
+  postgres_storage:
+  docmost:
+  redis_data:
+
+networks:
+  traefik:
+    external: true
+    name: {{ traefik_network }}
+
+  internal:
