@@ -20,13 +20,19 @@ services:
       - "traefik.http.routers.docmost.tls=true"
       - "traefik.http.routers.docmost.tls.certresolver=letsencrypt"
 
+      - "traefik.http.services.docmost.loadbalancer.passhostheader=true"
+
       # Service port
       - "traefik.http.services.docmost.loadbalancer.server.port=3000"
+
+      - "traefik.docker.network=grafana-prometheus_monitoring-network"
     networks:
-      - traefik
+      - grafana-prometheus_monitoring-network
       - internal
     volumes:
       - docmost:/app/data/storage
+    ports:
+      - "127.0.0.1:3000:3000"
 
   postgres:
     image: postgres:18
@@ -56,8 +62,7 @@ volumes:
   redis_data:
 
 networks:
-  traefik:
+  grafana-prometheus_monitoring-network:
     external: true
-    name: {{ traefik_network }}
 
   internal:

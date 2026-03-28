@@ -1,6 +1,5 @@
 docmost_domain: docmost.vobler-tech.space
 docmost_dir: /root/docmost
-traefik_network: grafana-prometheus_monitoring-network
 
 postgres_user: docmost
 postgres_db: docmost
